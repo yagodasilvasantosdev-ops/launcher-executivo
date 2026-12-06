@@ -1,0 +1,22 @@
+name: Gerar APK
+on: [push, workflow_dispatch]
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: android-actions/setup-android@v3
+      - name: Compilar
+        run: |
+          unzip -q -o "$(ls *.zip | head -1)"
+          cd LauncherExecutivo
+          chmod +x gradlew
+          ./gradlew assembleRelease --no-daemon --stacktrace
+      - uses: actions/upload-artifact@v4
+        with:
+          name: LauncherExecutivo-apk
+          path: LauncherExecutivo/app/build/outputs/apk/release/*.apk
